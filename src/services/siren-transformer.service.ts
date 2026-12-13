@@ -3,6 +3,7 @@ import DeltaEnum from "@/enum/direction.enum";
 import { useColorStore } from "@/store/color.store";
 import { defaultCarcolsLightModel, defaultLightModel } from "@/store/constants";
 import { binaryToDecimal, decimalToBinary } from "@/utils/binary";
+import { toPlainDecimal } from "@/utils/number";
 import { createCustomColor } from "./color-manager.service";
 import { cloneNestedKeys, createNestedKeys } from "./xml-helpers.service";
 
@@ -221,11 +222,12 @@ export const exportSirenData = (editor: any, settings: any): [string, any] => {
 			);
 
 			// columnData.rotation.delta.$.value = light.direction ?? DeltaEnum.FRONT.delta;
-			columnData.flashiness.delta.$.value =
-				light.direction ?? DeltaEnum.FRONT.delta;
-			columnData.flashiness.multiples.$.value = light.multiples;
-			columnData.intensity.$.value = light.intensity;
-			columnData.scaleFactor.$.value = light.scaleFactor;
+			columnData.flashiness.delta.$.value = toPlainDecimal(
+				light.direction ?? DeltaEnum.FRONT.delta,
+			);
+			columnData.flashiness.multiples.$.value = toPlainDecimal(light.multiples);
+			columnData.intensity.$.value = toPlainDecimal(light.intensity);
+			columnData.scaleFactor.$.value = toPlainDecimal(light.scaleFactor);
 
 			const color = Colors[light.color];
 			columnData.color.$.value = color.carcols.color;
