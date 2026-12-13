@@ -30,10 +30,13 @@ jobs:
         env:
           FONTAWESOME_TOKEN: ${{ secrets.FONTAWESOME_TOKEN }}
 
+      - name: Run tests
+        run: bun run test:unit
+
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps chromium
 
-      - name: Run tests
+      - name: Run browser tests
         run: bun run test
         env:
           PLAYWRIGHT_BASE_URL: ${{ github.event.deployment_status.target_url }}
