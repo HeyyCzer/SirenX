@@ -443,7 +443,6 @@ export default function Toolbar() {
 								return (
 									<div
 										key={color}
-										data-test-id={`toolbar-color-${color}`}
 										className="flex flex-col items-center text-white text-xs"
 									>
 										<button
@@ -474,7 +473,6 @@ export default function Toolbar() {
 							className="flex flex-col items-center text-white text-xs"
 						>
 							<button
-								data-test-id="toolbar-create-custom-color"
 								type="button"
 								className={
 									"relative mx-auto flex aspect-square w-12 items-center justify-center rounded-lg border border-white/5 bg-white/5 transition-all"

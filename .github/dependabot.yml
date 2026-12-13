@@ -45,10 +45,6 @@ updates:
           - "tailwind-variants"
           - "autoprefixer"
           - "postcss"
-      playwright:
-        patterns:
-          - "@playwright/test"
-          - "playwright"
       linting:
         patterns:
           - "@biomejs/*"

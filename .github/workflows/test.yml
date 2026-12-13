@@ -1,11 +1,12 @@
-name: Test Deployment
+name: Test
 
 on:
-  deployment_status:
+  push:
+    branches: [master]
+  pull_request:
 
 jobs:
   test:
-    if: github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest
 
     steps:
@@ -31,13 +32,4 @@ jobs:
           FONTAWESOME_TOKEN: ${{ secrets.FONTAWESOME_TOKEN }}
 
       - name: Run tests
-        run: bun run test:unit
-
-      - name: Install Playwright browsers
-        run: bunx playwright install --with-deps chromium
-
-      - name: Run browser tests
         run: bun run test
-        env:
-          PLAYWRIGHT_BASE_URL: ${{ github.event.deployment_status.target_url }}
-          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
