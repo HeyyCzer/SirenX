@@ -155,6 +155,13 @@ export const exportSirenData = (editor: any, settings: any): [string, any] => {
 	}
 	siren.sequencerBpm.$.value = editor.bpm;
 
+	// A single <Item> inside <sirens> is parsed as an object, not an array.
+	const sirenItems = siren.sirens?.Item;
+	siren.sirens = {
+		...siren.sirens,
+		Item: Array.isArray(sirenItems) ? sirenItems : sirenItems ? [sirenItems] : [],
+	};
+
 	const Colors = useColorStore.getState().colors;
 
 	const sequencer: Record<number, string> = {};
