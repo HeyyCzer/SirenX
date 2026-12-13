@@ -36,6 +36,10 @@ export default function Toolbar() {
 	const setCurrentBpm = useEditorStore((state) => state.setCurrentBpm);
 	const setUploadData = useEditorStore((state) => state.setUploadData);
 	const updateLights = useEditorStore((state) => state.updateLights);
+	const vehicleLights = useEditorStore((state) => state.vehicleLights);
+	const updateVehicleLights = useEditorStore(
+		(state) => state.updateVehicleLights,
+	);
 
 	// Settings store
 	const settings = useSettingsStore((state) => state.settings);
@@ -113,6 +117,7 @@ export default function Toolbar() {
 				}
 
 				updateLights(result.lights);
+				updateVehicleLights(result.vehicleLights);
 
 				const minimumColumns = 20;
 				const totalColumns = Math.max(
@@ -145,7 +150,13 @@ export default function Toolbar() {
 			};
 			reader.readAsText(file);
 		},
-		[updateLights, updateSettings, setCurrentBpm, setUploadData],
+		[
+			updateLights,
+			updateVehicleLights,
+			updateSettings,
+			setCurrentBpm,
+			setUploadData,
+		],
 	);
 
 	const handleDownloadFile = useCallback(() => {
@@ -194,6 +205,7 @@ export default function Toolbar() {
 							newSirenName,
 							uploadedFile,
 							lights,
+							vehicleLights,
 							bpm,
 						},
 						settings,
@@ -230,6 +242,7 @@ export default function Toolbar() {
 		});
 	}, [
 		lights,
+		vehicleLights,
 		sponsor,
 		sirenId,
 		sirenName,

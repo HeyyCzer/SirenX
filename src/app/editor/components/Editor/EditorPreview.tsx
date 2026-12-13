@@ -1,5 +1,6 @@
 import { startTransition, useEffect, useMemo } from "react";
 import Light from "../Light";
+import { VehicleLightsRow, VehicleLightsSpacer } from "../VehicleLights";
 
 interface EditorPreviewProps {
 	totalColumns: number;
@@ -54,6 +55,11 @@ export default function EditorPreview({
 						column={columnIndex}
 					/>
 				))}
+				{currentRow < 32 ? (
+					<VehicleLightsRow row={currentRow} isCurrent disabled />
+				) : (
+					<VehicleLightsSpacer />
+				)}
 			</div>
 		</div>
 	);

@@ -5,6 +5,14 @@ import { createCustomColor } from "@/services/color-manager.service";
 import { useEditorStore } from "@/store/editor.store";
 import ColumnSettingsDropdown from "../ColumnSettingsDropdown";
 import LightGroup from "../Light/LightGroup";
+import {
+	VehicleLightsHeader,
+	VehicleLightsRow,
+	VehicleLightsSpacer,
+} from "../VehicleLights";
+
+/** Vehicle light sequencers are always 32 bits long. */
+const VEHICLE_LIGHT_STEPS = 32;
 
 interface EditorGridProps {
 	totalColumns: number;
@@ -42,16 +50,17 @@ export default function EditorGrid({
 
 	return (
 		<div className="w-[inherit] rounded-xl border border-white/10 bg-white/5 p-2 backdrop-blur-sm">
-			<div
-				className={"flex w-[inherit] justify-around gap-x-1 rounded-lg px-1"}
-			>
-				{editorColumns.map((_, columnIndex) => (
-					<ColumnSettingsDropdown
-						// biome-ignore lint/suspicious/noArrayIndexKey: indexes are stable in this context
-						key={`column-settings-${columnIndex}`}
-						columnIndex={columnIndex}
-					/>
-				))}
+			<div className="flex w-[inherit] gap-x-1 rounded-lg px-1">
+				<div className="flex flex-1 justify-around gap-x-1">
+					{editorColumns.map((_, columnIndex) => (
+						<ColumnSettingsDropdown
+							// biome-ignore lint/suspicious/noArrayIndexKey: indexes are stable in this context
+							key={`column-settings-${columnIndex}`}
+							columnIndex={columnIndex}
+						/>
+					))}
+				</div>
+				<VehicleLightsHeader />
 			</div>
 
 			{editorRows.map((_, rowIndex) => (
@@ -76,6 +85,14 @@ export default function EditorGrid({
 							currentRow={currentRow}
 						/>
 					</Suspense>
+					{rowIndex < VEHICLE_LIGHT_STEPS ? (
+						<VehicleLightsRow
+							row={rowIndex}
+							isCurrent={rowIndex === currentRow}
+						/>
+					) : (
+						<VehicleLightsSpacer />
+					)}
 				</div>
 			))}
 		</div>

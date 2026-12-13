@@ -4,7 +4,13 @@ import DefaultCarcols from "@/assets/default_carcols.json" with {
 	type: "json",
 };
 import { createCustomColor } from "@/services/color-manager.service";
-import { defaultLightModel, STORE_KEY } from "./constants";
+import {
+	createDefaultVehicleLights,
+	defaultLightModel,
+	STORE_KEY,
+	type VehicleLightKey,
+	type VehicleLights,
+} from "./constants";
 
 interface EditorState {
 	sirenId: string | null;
@@ -23,6 +29,7 @@ interface EditorState {
 			};
 		};
 	};
+	vehicleLights: VehicleLights;
 
 	setUploadData: (data: { id: string; name: string; file: any }) => void;
 	setCurrentBpm: (bpm: number) => void;
@@ -34,6 +41,12 @@ interface EditorState {
 		isOneColorPerColumn: boolean;
 	}) => void;
 	updateLights: (lights: EditorState["lights"]) => void;
+	setVehicleLight: (data: {
+		key: VehicleLightKey;
+		row: number;
+		active: boolean;
+	}) => void;
+	updateVehicleLights: (vehicleLights: VehicleLights) => void;
 }
 
 export const useEditorStore = create<EditorState>()(
@@ -52,6 +65,7 @@ export const useEditorStore = create<EditorState>()(
 					),
 				]),
 			),
+			vehicleLights: createDefaultVehicleLights(),
 
 			// Actions
 			setUploadData: ({ id, name, file }) =>
@@ -99,6 +113,25 @@ export const useEditorStore = create<EditorState>()(
 				}),
 
 			updateLights: (lights) => set({ lights }),
+
+			setVehicleLight: ({ key, row, active }) =>
+				set((state) => {
+					const current =
+						state.vehicleLights?.[key] ?? createDefaultVehicleLights()[key];
+					if (current[row] === active) return state;
+
+					const next = [...current];
+					next[row] = active;
+					return {
+						vehicleLights: {
+							...createDefaultVehicleLights(),
+							...state.vehicleLights,
+							[key]: next,
+						},
+					};
+				}),
+
+			updateVehicleLights: (vehicleLights) => set({ vehicleLights }),
 		}),
 		{
 			name: `${STORE_KEY}editor`,

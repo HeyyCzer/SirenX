@@ -82,4 +82,15 @@ describe("editor store", () => {
 		store().updateLights(lights);
 		expect(store().lights).toBe(lights);
 	});
+
+	test("setVehicleLight toggles one step of one light", () => {
+		store().setVehicleLight({ key: "leftTailLight", row: 4, active: true });
+		const { vehicleLights } = store();
+		expect(vehicleLights.leftTailLight[4]).toBe(true);
+		expect(vehicleLights.leftTailLight.filter(Boolean)).toHaveLength(1);
+		expect(vehicleLights.rightTailLight.some(Boolean)).toBe(false);
+
+		store().setVehicleLight({ key: "leftTailLight", row: 4, active: false });
+		expect(store().vehicleLights.leftTailLight[4]).toBe(false);
+	});
 });

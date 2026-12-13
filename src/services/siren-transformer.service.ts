@@ -1,7 +1,13 @@
 import { json2xml } from "xml-js";
 import DeltaEnum from "@/enum/direction.enum";
 import { useColorStore } from "@/store/color.store";
-import { defaultCarcolsLightModel, defaultLightModel } from "@/store/constants";
+import {
+	createDefaultVehicleLights,
+	defaultCarcolsLightModel,
+	defaultLightModel,
+	type VehicleLights,
+	vehicleLightKeys,
+} from "@/store/constants";
 import { binaryToDecimal, decimalToBinary } from "@/utils/binary";
 import { toPlainDecimal } from "@/utils/number";
 import { createCustomColor } from "./color-manager.service";
@@ -41,7 +47,49 @@ interface EditorState {
 	name: string;
 	file: any;
 	lights: LightCell[][];
+	vehicleLights: VehicleLights;
 }
+
+const readVehicleLights = (siren: any): VehicleLights => {
+	const vehicleLights = createDefaultVehicleLights();
+	for (const key of vehicleLightKeys) {
+		const value = Number(siren?.[key]?.sequencer?.$?.value ?? 0);
+		const binary = decimalToBinary(Number.isNaN(value) ? 0 : value);
+		vehicleLights[key] = Array.from(binary, (bit) => bit === "1");
+	}
+	return vehicleLights;
+};
+
+/**
+ * Writes the vehicle light sequencers back into the siren. Missing tags are
+ * created right before <sirens> so the file keeps the usual carcols layout.
+ */
+const writeVehicleLights = (siren: any, vehicleLights?: VehicleLights) => {
+	if (!vehicleLights) return;
+
+	const missing = vehicleLightKeys.filter((key) => !siren[key]);
+	if (missing.length > 0) {
+		const entries = Object.entries(siren);
+		const sirensIndex = entries.findIndex(([key]) => key === "sirens");
+		const insertAt = sirensIndex === -1 ? entries.length : sirensIndex;
+		entries.splice(
+			insertAt,
+			0,
+			...missing.map((key) => [key, {}] as [string, unknown]),
+		);
+		for (const key of Object.keys(siren)) delete siren[key];
+		Object.assign(siren, Object.fromEntries(entries));
+	}
+
+	for (const key of vehicleLightKeys) {
+		const steps = vehicleLights[key] ?? [];
+		const binary = Array.from({ length: 32 }, (_, row) =>
+			steps[row] ? "1" : "0",
+		).join("");
+		createNestedKeys(siren, [key, "sequencer", "$", "value"], 0);
+		siren[key].sequencer.$.value = binaryToDecimal(binary);
+	}
+};
 
 export const buildSirenData = (
 	sirenSelected: SirenData,
@@ -129,6 +177,7 @@ export const buildSirenData = (
 		name: sirenSelected.name?._text ?? "SirenX-GeneratedCarcols",
 		file: fullFile,
 		lights: builtSirens,
+		vehicleLights: readVehicleLights(sirenSelected),
 	};
 };
 
@@ -154,6 +203,8 @@ export const exportSirenData = (editor: any, settings: any): [string, any] => {
 		siren.sequencerBpm.$ = {};
 	}
 	siren.sequencerBpm.$.value = editor.bpm;
+
+	writeVehicleLights(siren, editor.vehicleLights);
 
 	// A single <Item> inside <sirens> is parsed as an object, not an array.
 	const sirenItems = siren.sirens?.Item;

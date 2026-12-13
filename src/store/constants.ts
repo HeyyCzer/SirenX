@@ -158,3 +158,20 @@ export const defaultCarcolsLightModel = {
 		},
 	},
 };
+
+export const vehicleLightKeys = [
+	"leftHeadLight",
+	"rightHeadLight",
+	"leftTailLight",
+	"rightTailLight",
+] as const;
+
+export type VehicleLightKey = (typeof vehicleLightKeys)[number];
+
+/** One boolean per sequencer step (32 bits), row 0 = most significant bit. */
+export type VehicleLights = Record<VehicleLightKey, boolean[]>;
+
+export const createDefaultVehicleLights = (): VehicleLights =>
+	Object.fromEntries(
+		vehicleLightKeys.map((key) => [key, Array.from({ length: 32 }, () => false)]),
+	) as VehicleLights;

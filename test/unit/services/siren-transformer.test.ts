@@ -6,7 +6,12 @@ import {
 	exportSirenData,
 } from "@/services/siren-transformer.service";
 import { useColorStore } from "@/store/color.store";
-import { defaultCarcolsLightModel, defaultLightModel } from "@/store/constants";
+import {
+	createDefaultVehicleLights,
+	defaultCarcolsLightModel,
+	defaultLightModel,
+	vehicleLightKeys,
+} from "@/store/constants";
 import { decimalToBinary } from "@/utils/binary";
 import { readAsset, resetColorStore } from "../helpers";
 
@@ -490,5 +495,97 @@ describe("import/export round trip", () => {
 		);
 
 		expect(getSirens(parseXml(xml))[1]).toEqual(secondSnapshot);
+	});
+});
+
+describe("vehicle lights (head/tail)", () => {
+	const settings = { totalColumns: 1 };
+	const steps = (bits: string) => Array.from(bits, (bit) => bit === "1");
+	const alternating = "10".repeat(16);
+	const inverted = "01".repeat(16);
+
+	test("reads head/tail sequencers into 32 steps", () => {
+		const json = parseXml(readAsset("carcols.meta"));
+		const [first] = getSirens(json);
+		const { vehicleLights } = buildSirenData(first, json);
+
+		// leftTail 1431655765 = 0101..., rightTail 2863311530 = 1010...
+		expect(vehicleLights.leftHeadLight).toEqual(steps("0".repeat(32)));
+		expect(vehicleLights.rightHeadLight).toEqual(steps("0".repeat(32)));
+		expect(vehicleLights.leftTailLight).toEqual(steps(inverted));
+		expect(vehicleLights.rightTailLight).toEqual(steps(alternating));
+	});
+
+	test("defaults to all-off when the tags are missing", () => {
+		const file = makeFile([makeItem({})]);
+		const { vehicleLights } = buildSirenData(
+			file.CVehicleModelInfoVarGlobal.Sirens.Item as any,
+			file,
+		);
+		for (const key of vehicleLightKeys) {
+			expect(vehicleLights[key]).toEqual(steps("0".repeat(32)));
+		}
+	});
+
+	test("writes the sequencers back on export", () => {
+		const file = makeFile([makeItem({})], {
+			leftHeadLight: { sequencer: { $: { value: "0" } } },
+		});
+		const [, json] = exportSirenData(
+			makeEditor(file, makeLights(1, () => ({ color: "red" })), {
+				vehicleLights: {
+					leftHeadLight: steps(alternating),
+					rightHeadLight: steps(inverted),
+					leftTailLight: steps("1".repeat(32)),
+					rightTailLight: steps("0".repeat(32)),
+				},
+			}),
+			settings,
+		);
+		const siren = json.CVehicleModelInfoVarGlobal.Sirens.Item;
+		expect(siren.leftHeadLight.sequencer.$.value).toBe(2863311530);
+		expect(siren.rightHeadLight.sequencer.$.value).toBe(1431655765);
+		expect(siren.leftTailLight.sequencer.$.value).toBe(4294967295);
+		expect(siren.rightTailLight.sequencer.$.value).toBe(0);
+	});
+
+	test("creates missing tags before <sirens>", () => {
+		const file = makeFile([makeItem({})]);
+		const [xml, json] = exportSirenData(
+			makeEditor(file, makeLights(1, () => ({ color: "red" })), {
+				vehicleLights: createDefaultVehicleLights(),
+			}),
+			settings,
+		);
+		const keys = Object.keys(json.CVehicleModelInfoVarGlobal.Sirens.Item);
+		expect(keys.indexOf("rightTailLight")).toBeLessThan(keys.indexOf("sirens"));
+		expect(xml).toContain('<leftHeadLight>\n        <sequencer value="0"/>');
+	});
+
+	test("leaves the file untouched when the editor has no vehicle lights", () => {
+		const file = makeFile([makeItem({})]);
+		const [, json] = exportSirenData(
+			makeEditor(file, makeLights(1, () => ({ color: "red" }))),
+			settings,
+		);
+		expect(json.CVehicleModelInfoVarGlobal.Sirens.Item.leftHeadLight).toBeUndefined();
+	});
+
+	test("round trips the example asset", () => {
+		const json = parseXml(readAsset("carcols.meta"));
+		const [first] = getSirens(json);
+		const imported = buildSirenData(first, json);
+		const [xml] = exportSirenData(
+			makeEditor(json, imported.lights, {
+				sirenId: imported.id,
+				vehicleLights: imported.vehicleLights,
+			}),
+			{ totalColumns: imported.lights[0].length },
+		);
+		const reimported = buildSirenData(
+			getSirens(parseXml(xml)).find((s: any) => s.id.$.value === "200"),
+			parseXml(xml),
+		);
+		expect(reimported.vehicleLights).toEqual(imported.vehicleLights);
 	});
 });
