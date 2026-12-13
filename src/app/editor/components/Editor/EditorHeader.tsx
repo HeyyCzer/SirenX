@@ -4,9 +4,9 @@ import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import { faHome, faStar } from "@fortawesome/pro-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
-export default function EditorHeader() {
+export default function EditorHeader({ actions }: { actions?: ReactNode }) {
 	const [count, setCount] = useState(0);
 	useEffect(() => {
 		if (process.env.NODE_ENV !== "production") return;
@@ -40,7 +40,7 @@ export default function EditorHeader() {
 					icon={faHome}
 					className="text-white/60 transition-colors group-hover:text-emerald-400"
 				/>
-				<span className="font-bold text-lg text-white leading-none">
+				<span className="text-lg leading-none font-bold text-white">
 					Siren<span className="text-emerald-400">X</span>
 				</span>
 			</Link>
@@ -55,12 +55,14 @@ export default function EditorHeader() {
 				<span className="text-sm">
 					<span>Star on GitHub</span>
 					{count > 0 && (
-						<span className="ml-2 text-white/40 text-xs">
+						<span className="ml-2 text-xs text-white/40">
 							<FontAwesomeIcon icon={faStar} /> {count}
 						</span>
 					)}
 				</span>
 			</Link>
+
+			{actions}
 		</div>
 	);
 }

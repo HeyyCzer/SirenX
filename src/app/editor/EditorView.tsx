@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { type ReactNode, Suspense, useEffect } from "react";
 import SeparatorsContainer from "@/app/editor/components/SeparatorsContainer";
 import Toolbar from "@/app/editor/components/Toolbar";
 import AppTutorial from "@/app/editor/components/Tutorial";
@@ -11,7 +11,13 @@ import { restoreCustomColors } from "@/services/color-manager.service";
 import { loadBuyMeCoffeeWidget } from "@/utils/donations";
 import Editor from "./components/Editor";
 
-export default function EditorPage() {
+interface EditorViewProps {
+	/** Extra links shown in the editor header, after "Star on GitHub". */
+	headerActions?: ReactNode;
+}
+
+/** The whole editor screen. The /editor page renders it; other apps can reuse it. */
+export default function EditorView({ headerActions }: EditorViewProps) {
 	useEffect(() => {
 		void loadBuyMeCoffeeWidget();
 		void restoreCustomColors();
@@ -39,7 +45,7 @@ export default function EditorPage() {
 							<div className="h-6 w-24 animate-pulse rounded bg-slate-800/50" />
 						}
 					>
-						<Editor />
+						<Editor headerActions={headerActions} />
 					</Suspense>
 					<Suspense
 						fallback={
