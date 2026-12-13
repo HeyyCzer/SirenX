@@ -21,6 +21,20 @@ interface UploadedFileJson {
 	};
 }
 
+/**
+ * Some files repeat single-value tags (e.g. two <id> elements in the same siren),
+ * which xml-js turns into arrays. Keep only the first occurrence.
+ */
+const normalizeDuplicatedFields = (siren: SirenData) => {
+	if (!siren || typeof siren !== "object") return;
+	const record = siren as unknown as Record<string, unknown>;
+	for (const key of ["id", "name", "sequencerBpm"]) {
+		if (Array.isArray(record[key])) {
+			record[key] = record[key][0];
+		}
+	}
+};
+
 export const importXmlFile = async (fileContent: string) => {
 	let xmlJson: string;
 	try {
@@ -50,6 +64,9 @@ export const importXmlFile = async (fileContent: string) => {
 
 	const hasMultipleSirens = Array.isArray(sirens);
 	const sirensArray: SirenData[] = hasMultipleSirens ? sirens : [sirens];
+	for (const siren of sirensArray) {
+		normalizeDuplicatedFields(siren);
+	}
 
 	let selectedSiren: SirenData | undefined = sirensArray[0];
 	if (sirensArray.length > 1) {
