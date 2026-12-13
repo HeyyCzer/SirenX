@@ -99,7 +99,10 @@ export const importXmlFile = async (fileContent: string) => {
 			showCancelButton: true,
 			confirmButtonText: "Let's edit this!",
 		}).then((result) => {
-			if (!result.isConfirmed) return;
+			if (!result.isConfirmed) {
+				selectedSiren = undefined;
+				return;
+			}
 
 			selectedSiren = sirensArray.find(
 				(siren) => siren.id.$.value === result.value,
