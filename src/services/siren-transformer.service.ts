@@ -47,9 +47,14 @@ export const buildSirenData = (
 	sirenSelected: SirenData,
 	fullFile: any,
 ): EditorState => {
-	const sirenItems = Array.isArray(sirenSelected.sirens.Item)
-		? sirenSelected.sirens.Item
-		: [sirenSelected.sirens.Item];
+	const sirenList = sirenSelected.sirens?.Item;
+	if (!sirenList) {
+		throw {
+			customMessage: `The siren "${sirenSelected.name?._text ?? "NO-NAME"}" (ID: ${sirenSelected.id.$.value}) has no <sirens> section, so there are no lights to edit. Please check the file structure.`,
+		};
+	}
+
+	const sirenItems = Array.isArray(sirenList) ? sirenList : [sirenList];
 
 	const builtSirens: LightCell[][] = [];
 	for (const columnIndex in sirenItems) {
