@@ -169,7 +169,9 @@ export const exportSirenData = (editor: any, settings: any): [string, any] => {
 		) {
 			let light = row[columnIndex];
 			if (!siren.sirens.Item[columnIndex]) {
-				siren.sirens.Item[columnIndex] = defaultCarcolsLightModel;
+				siren.sirens.Item[columnIndex] = structuredClone(
+					defaultCarcolsLightModel,
+				);
 			}
 
 			const columnData = siren.sirens.Item[columnIndex];
