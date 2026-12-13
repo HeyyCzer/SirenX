@@ -153,7 +153,7 @@ export default function Toolbar() {
 			title: "Enter the Siren ID",
 			input: "number",
 			inputAttributes: {
-				min: "100",
+				min: "0",
 			},
 			inputValue: sirenId,
 			inputPlaceholder: "Siren ID",
