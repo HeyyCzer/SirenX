@@ -7,6 +7,8 @@
 		"build": "next build",
 		"start": "next start",
 		"lint": "next lint",
+		"test:unit": "bun test",
+		"test:unit:watch": "bun test --watch",
 		"test": "playwright test",
 		"test:open": "playwright test --ui",
 		"test:install": "playwright install"
@@ -38,7 +40,9 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.3",
+		"@happy-dom/global-registrator": "^21.0.4",
 		"@playwright/test": "^1.64.1",
+		"@types/bun": "^1.4.5",
 		"@types/node": "^26.1.2",
 		"@types/react": "^19.2.18",
 		"@types/react-dom": "^19.2.4",

@@ -1,2 +1,6 @@
 [install.scopes]
 "@fortawesome" = { token="$FONTAWESOME_TOKEN" , url = "https://npm.fontawesome.com/"}
+
+[test]
+root = "test/unit"
+preload = ["./test/unit/setup.ts"]
