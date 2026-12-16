@@ -30,8 +30,12 @@ export default function EditorHeader({ actions }: { actions?: ReactNode }) {
 		fetchData();
 	}, []);
 
+	/*
+	 * Two groups: the logo stands on its own, and everything you can act on sits together
+	 * on the right. Without that split the three buttons read as one undifferentiated row.
+	 */
 	return (
-		<div className="flex items-center gap-x-4">
+		<div className="flex w-full items-center justify-between gap-x-6">
 			<Link
 				href="/"
 				className="group flex items-center gap-x-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 backdrop-blur-sm transition-all hover:border-white/20 hover:bg-white/10"
@@ -45,24 +49,32 @@ export default function EditorHeader({ actions }: { actions?: ReactNode }) {
 				</span>
 			</Link>
 
-			<Link
-				href="https://github.com/heyyczer/sirenx"
-				rel="noopener"
-				target="_blank"
-				className="flex items-center gap-x-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white/60 backdrop-blur-sm transition-all hover:border-white/20 hover:bg-white/10 hover:text-white"
-			>
-				<FontAwesomeIcon icon={faGithub} />
-				<span className="text-sm">
-					<span>Star on GitHub</span>
-					{count > 0 && (
-						<span className="ml-2 text-xs text-white/40">
-							<FontAwesomeIcon icon={faStar} /> {count}
-						</span>
-					)}
-				</span>
-			</Link>
+			<div className="flex items-center gap-x-2">
+				<Link
+					href="https://github.com/heyyczer/sirenx"
+					rel="noopener"
+					target="_blank"
+					className="flex items-center gap-x-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white/60 backdrop-blur-sm transition-all hover:border-white/20 hover:bg-white/10 hover:text-white"
+				>
+					<FontAwesomeIcon icon={faGithub} />
+					<span className="text-sm">
+						<span>Star on GitHub</span>
+						{count > 0 && (
+							<span className="ml-2 text-xs text-white/40">
+								<FontAwesomeIcon icon={faStar} /> {count}
+							</span>
+						)}
+					</span>
+				</Link>
 
-			{actions}
+				{actions && (
+					<>
+						{/* Divider: the host app's own actions (3D preview, account) are a separate group. */}
+						<span aria-hidden="true" className="mx-1 h-6 w-px bg-white/10" />
+						{actions}
+					</>
+				)}
+			</div>
 		</div>
 	);
 }
