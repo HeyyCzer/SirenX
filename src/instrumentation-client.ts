@@ -53,6 +53,9 @@ Sentry.init({
 		"https://reactjs.org/docs/error-decoder.html?invariant=425", // Text content does not match server-rendered HTML...
 	],
 
+	// Drop errors thrown by browser extension scripts (not our code)
+	denyUrls: [/^(chrome|moz|safari(-web)?)-extension:\/\//i],
+
 	// Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
 	tracesSampleRate: 0.1,
 
