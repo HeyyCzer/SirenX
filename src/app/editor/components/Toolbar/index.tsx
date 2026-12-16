@@ -13,7 +13,8 @@ import { Input } from "@/components/Input";
 import { settingsConfig } from "@/config/settings.config";
 import { event } from "@/gtag";
 import { createCustomColor } from "@/services/color-manager.service";
-import { exportXmlFile, importXmlFile } from "@/services/xml-file.service";
+import { importCarcolsIntoEditor } from "@/services/carcols-import.service";
+import { exportXmlFile } from "@/services/xml-file.service";
 import { useColorStore } from "@/store/color.store";
 import { STORE_KEY } from "@/store/constants";
 import { useEditorStore } from "@/store/editor.store";
@@ -35,11 +36,7 @@ export default function Toolbar() {
 	const setSelectedColor = useEditorStore((state) => state.setSelectedColor);
 	const setCurrentBpm = useEditorStore((state) => state.setCurrentBpm);
 	const setUploadData = useEditorStore((state) => state.setUploadData);
-	const updateLights = useEditorStore((state) => state.updateLights);
 	const vehicleLights = useEditorStore((state) => state.vehicleLights);
-	const updateVehicleLights = useEditorStore(
-		(state) => state.updateVehicleLights,
-	);
 
 	// Settings store
 	const settings = useSettingsStore((state) => state.settings);
@@ -81,82 +78,10 @@ export default function Toolbar() {
 	const handleFileUpload = useCallback(
 		(e: React.ChangeEvent<HTMLInputElement>) => {
 			const file = e.target.files?.[0];
-			if (!file) return;
-
-			const reader = new FileReader();
-			reader.onload = async (e) => {
-				const content = (e.target as FileReader).result;
-
-				Sentry.addBreadcrumb({
-					category: "file",
-					message: "Requesting file import",
-					level: "info",
-				});
-
-				if (hiddenFileInput.current) {
-					hiddenFileInput.current.value = "";
-				}
-
-				if (typeof content !== "string") {
-					Sentry.addBreadcrumb({
-						category: "file",
-						message: "The imported file content is not a string",
-						level: "error",
-					});
-					return;
-				}
-
-				const result = await importXmlFile(content);
-				if (!result) {
-					Sentry.addBreadcrumb({
-						category: "file",
-						message: "The imported file is invalid",
-						level: "warning",
-					});
-					return;
-				}
-
-				updateLights(result.lights);
-				updateVehicleLights(result.vehicleLights);
-
-				const minimumColumns = 20;
-				const totalColumns = Math.max(
-					result.lights?.[0]?.length,
-					minimumColumns,
-				);
-				updateSettings({
-					key: "totalColumns",
-					value: totalColumns,
-				});
-
-				event({
-					action: "file_import",
-					category: "editor",
-					label: `${totalColumns} columns - ${result.bpm} BPM`,
-				});
-
-				setCurrentBpm(result.bpm);
-				setUploadData({
-					id: result.id,
-					name: result.name,
-					file: result.file,
-				});
-
-				Sentry.addBreadcrumb({
-					category: "file",
-					message: "File imported!",
-					level: "info",
-				});
-			};
-			reader.readAsText(file);
+			e.target.value = "";
+			if (file) void importCarcolsIntoEditor(file);
 		},
-		[
-			updateLights,
-			updateVehicleLights,
-			updateSettings,
-			setCurrentBpm,
-			setUploadData,
-		],
+		[],
 	);
 
 	const handleDownloadFile = useCallback(() => {
